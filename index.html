@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0811">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Path of Jimile</title>
+<style>
+:root{
+ --bg:#09070d;--panel:#171020;--panel2:#24132f;--line:#6b3f7d;--ink:#f6efff;--muted:#ad9bbc;
+ --pink:#ff4f9a;--cyan:#42e5e8;--gold:#ffd35a;--lime:#8cff65;--red:#ff5168;--violet:#9e70ff;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}
+button{font:inherit;color:inherit}
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:
+radial-gradient(circle at 50% 0,#341347 0,#0c0812 42%,#07050a 80%)}
+.top{display:flex;align-items:center;gap:8px;padding:7px 9px;min-height:58px;background:linear-gradient(#180d21,#0a0710);border-bottom:2px solid #4d2e5a;box-shadow:0 3px 22px #000a;z-index:5}
+.logo{font-weight:1000;letter-spacing:.09em;white-space:nowrap}.logo b{color:var(--pink);text-shadow:0 0 12px #ff4f9a66}.stats{display:flex;gap:6px;flex:1;overflow:auto;scrollbar-width:none}.pill{min-width:max-content;background:#120b18;border:1px solid #563263;padding:6px 8px;font-size:11px}.pill b{color:var(--gold)}
+.btn{border:1px solid #6c4279;background:linear-gradient(#311a3b,#1b1023);padding:8px 10px;font-size:10px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}.btn.good{border-color:#4f8b68;background:linear-gradient(#284b37,#15261c)}.btn.bad{border-color:#a33b58;background:linear-gradient(#581a2d,#2c0d17)}.btn:disabled{opacity:.35}
+.main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:7px;padding:7px}
+.world{position:relative;min-height:0;overflow:hidden;border:2px solid #6f4380;background:#0b0810;box-shadow:0 0 28px #000,inset 0 0 50px #0008}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.overlay{position:absolute;inset:0;pointer-events:none}.zone{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:6px 12px;background:#0a0711dc;border:1px solid #805191;box-shadow:0 0 20px #a95fd144;text-align:center;letter-spacing:.13em;font-size:10px}.zone b{color:#ffe9ff;font-size:12px}
+.boss{display:none;position:absolute;top:58px;left:9%;right:9%;padding:5px;background:#09060eea;border:2px solid #c23d5c;box-shadow:0 0 18px #ff4c6b55}.boss .name{text-align:center;font-size:11px;font-weight:1000;color:#ffd8df;margin-bottom:3px}.bar{height:9px;background:#0b0710;border:1px solid #603248;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff3f68,#ff9f49)}.bar.xp i{background:linear-gradient(90deg,#9d6cff,#43e7e8)}
+.minimap{position:absolute;right:10px;bottom:10px;width:112px;height:112px;border:1px solid #7c4e8c;background:#09060dcc;box-shadow:0 0 18px #000}.miniDot{position:absolute;width:4px;height:4px;background:#5ef2de}.toast{position:absolute;left:12px;bottom:12px;background:#0a0711d9;border:1px solid #6b4377;padding:6px 8px;font-size:10px}
+.side{display:flex;min-height:0;flex-direction:column;border:1px solid #5d356c;background:linear-gradient(#190f21,#0d0912)}.tabs{display:grid;grid-template-columns:repeat(5,1fr)}.tab{border:0;border-right:1px solid #4d2c57;border-bottom:1px solid #4d2c57;background:#0c0811;padding:9px 2px;font-size:9px;font-weight:1000}.tab.on{background:#382046;color:#ffd5ff}
+.panel{padding:8px;overflow:auto;flex:1}.card{background:#0c0810;border:1px solid #4b2d55;padding:8px;margin-bottom:7px;box-shadow:inset 0 0 12px #0007}.card h3{margin:0 0 5px;color:#f0d4ff;font-size:12px}.small{font-size:10px;color:var(--muted);line-height:1.35}.row{display:flex;align-items:center;justify-content:space-between;gap:7px}.gear{display:grid;grid-template-columns:1fr 1fr;gap:6px}.slot{min-height:72px;border:1px solid #4b3155;background:#100a16;padding:6px}
+.item{margin:6px 0;padding:7px;border-left:4px solid #888;background:#0a0710}.item.magic{border-color:#42e5e8}.item.rare{border-color:#ffd35a}.item.epic{border-color:#ff4f9a}.item.mythic{border-color:#a977ff;box-shadow:0 0 12px #a977ff44}.item.absurd{border-color:#8cff65;box-shadow:0 0 14px #8cff6550}.item .name{font-size:11px;font-weight:1000}.up{color:#8cff91}.down{color:#ff7787}
+.skills{display:grid;grid-template-columns:1fr 1fr;gap:6px}.skill{min-height:56px;border:1px solid #684479;background:#24152e;padding:7px;text-align:left}.skill b{display:block;font-size:10px;color:#ffe4ff}.skill span{font-size:9px;color:#b7a6c4}
+.log{height:100px;overflow:auto;background:#07050a;border-top:1px solid #4d2c57;padding:6px 8px;font:9px Consolas,monospace;color:#baa8c8}
+.bottom{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;padding:6px 8px;background:#0a0710;border-top:2px solid #4d2e5a}.modes{display:flex;gap:5px;overflow:auto}.mode{min-width:max-content;border:1px solid #50335e;background:#140d1a;padding:7px 8px;font-size:9px;font-weight:900}.mode.on{border-color:#41dfe3;color:#77ffff;background:#102f36}.center{display:flex;gap:5px;justify-content:center}.right{text-align:right}
+.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;padding:18px;z-index:30}.modal.show{display:flex}.box{width:min(600px,100%);max-height:86vh;overflow:auto;background:linear-gradient(#261430,#0b0710);border:2px solid #8d58a0;padding:15px;box-shadow:0 0 80px #000}.box h2{margin-top:0;color:#ffd5ff}.huge{text-align:center;font-size:clamp(26px,7vw,52px);font-weight:1000;color:#8cff65;text-shadow:0 0 20px #8cff6570}
+@media(max-width:920px){.main{grid-template-columns:1fr;grid-template-rows:minmax(0,55vh) minmax(0,1fr);padding:4px}.top{min-height:50px;padding:5px}.logo{font-size:11px;max-width:34vw;overflow:hidden}.pill{font-size:9px;padding:5px 6px}.bottom{grid-template-columns:1fr auto}.right{display:none}.modes{grid-column:1/-1;order:2}.tabs .tab{font-size:8px}.log{height:80px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top"><div class="logo">PATH OF <b>JIMILE</b></div><div class="stats">
+<div class="pill">Davi <b id="lv">Lv 1</b></div><div class="pill">Zone <b id="zone">1</b></div><div class="pill">Goldshit <b id="gold">0</b></div><div class="pill">Bones <b id="bones">0</b></div><div class="pill">Legacy <b id="legacy">0</b></div><div class="pill">DPS <b id="dps">0</b></div>
+</div><button class="btn" id="fs">FULLSCREEN</button></header>
+
+<main class="main">
+<section class="world">
+<canvas id="game" width="512" height="288"></canvas>
+<div class="overlay">
+<div class="zone"><b id="zoneName">THE BRIGHT WRONG WOODS</b><br><span id="zoneSub">Wave 1 / 10</span></div>
+<div class="boss" id="boss"><div class="name" id="bossName">BIG BAD KAYVAN</div><div class="bar"><i id="bossFill"></i></div></div>
+<div class="toast">WASD / arrows move · attacks are automatic · camera follows Davi</div>
+</div>
+</section>
+
+<aside class="side">
+<div class="tabs"><button class="tab on" data-tab="party">PARTY</button><button class="tab" data-tab="loot">LOOT</button><button class="tab" data-tab="build">BUILDS</button><button class="tab" data-tab="forge">FORGE</button><button class="tab" data-tab="legacy">ENDLESS</button></div>
+<div class="panel" id="panel"></div><div class="log" id="log"></div>
+</aside>
+</main>
+
+<footer class="bottom">
+<div class="modes"><button class="mode on" data-mode="nearest">NEAREST</button><button class="mode" data-mode="weak">WEAKEST</button><button class="mode" data-mode="elite">ELITE DOGS</button><button class="mode" data-mode="loot">LOOT GREMLIN</button></div>
+<div class="center"><button class="btn good" id="start">START HUNT</button><button class="btn" id="pause">PAUSE</button></div>
+<div class="right small">Autosave 10 sec · offline up to 12h</div>
+</footer>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+
+<script>
+(()=>{"use strict";
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const c=$("#game"),ctx=c.getContext("2d");ctx.imageSmoothingEnabled=false;
+const W=512,H=288,SAVE="pathOfJimileTopDownV2";
+const MAP=2200;
+const zones=["THE BRIGHT WRONG WOODS","BONE ORCHARD","DOG PARK OF POOR DECISIONS","RAINBOW GUTTER","THE FORBIDDEN PET SHOP","KAYVAN'S ABSURDLY LARGE YARD"];
+const rarities=["normal","magic","rare","epic","mythic","absurd"];
+const rlabel={normal:"NORMAL",magic:"MAGIC",rare:"RARE",epic:"EPIC",mythic:"MYTHIC",absurd:"ABSOLUTE BULLSHIT"};
+const prefixes=["Violent","Moist","Municipal","Wrong","Turbo","Bone-Fed","Glorious","Suspicious","Forbidden","Overqualified","Tax-Deductible","Screaming","Feral","Extremely Legal"];
+const suffixes=["of Bad Choices","of Jimmy Approval","of Wet Carpet","of Bone Taxes","of Kayvan Problems","of Terrible Ideas","of Suspicious Meat","of Excessive Barking","of Poor Judgment"];
+const bases=[
+{type:"weapon",name:"Garden Cleaver",atk:9,spd:.02},{type:"weapon",name:"Pan of Consequences",atk:13,spd:-.04},{type:"weapon",name:"Parking Sign Maul",atk:18,spd:-.09},{type:"weapon",name:"Extremely Pointy Stick",atk:7,spd:.11},
+{type:"armor",name:"Pink Apocalypse Coat",hp:36,arm:3,crit:.03},{type:"armor",name:"Municipal Plate Vest",hp:25,arm:7},{type:"armor",name:"Unlicensed Battle Hoodie",hp:45,arm:2},
+{type:"dog",name:"Jimmy Battle Harness",jim:10,jhp:20},{type:"dog",name:"Unholy Squeaky Collar",jim:14,jcrit:.05},{type:"dog",name:"Bone-Plated Dog Hat",jhp:34,jarm:5},
+{type:"charm",name:"Wet Sock Relic",loot:.06,crit:.03},{type:"charm",name:"Receipt From Hell",gold:.11,loot:.03}
+];
+const dogs=[
+{id:"terrier",name:"FERAL TERRIER",hp:28,atk:4,spd:62,xp:8,gold:5,col:"#e17d4c"},
+{id:"hound",name:"WRONG HOUND",hp:42,atk:6,spd:54,xp:11,gold:7,col:"#7a56bf"},
+{id:"poodle",name:"BLOOD POODLE",hp:56,atk:8,spd:49,xp:14,gold:9,col:"#ff78ad"},
+{id:"mutt",name:"ALLEY MUTT PRIME",hp:76,atk:10,spd:46,xp:19,gold:12,col:"#6cb27a"},
+{id:"chi",name:"CHIHUAHUA FRAGMENT",hp:34,atk:12,spd:77,xp:16,gold:10,col:"#eed26b",elite:1},
+{id:"mastiff",name:"PARKING MASTIFF",hp:110,atk:14,spd:40,xp:27,gold:17,col:"#6d8798",elite:1}
+];
+const fresh=()=>({
+last:Date.now(),lv:1,xp:0,zone:1,wave:1,waveKills:0,kills:0,gold:0,bones:0,legacy:0,rebirths:0,bossKills:0,
+running:0,paused:0,target:"nearest",dBuild:"blade",jBuild:"missile",up:{power:0,jimmy:0,loot:0,gold:0},
+inv:[],eq:{weapon:null,armor:null,dog:null,charm:null},discovered:[],
+hero:{x:MAP/2,y:MAP/2,hp:120,max:120,t:0},jimmy:{x:MAP/2-34,y:MAP/2+22,hp:95,max:95,t:0},
+enemies:[],particles:[],spawn:0
+});
+let s=load(),tab="party",last=performance.now(),modal=false,keys={},floats=[],shake=0;
+function load(){try{let a=JSON.parse(localStorage.getItem(SAVE));if(a){let n=Object.assign(fresh(),a);n.enemies=[];n.particles=[];n.running=0;n.paused=0;return n}}catch(e){}return fresh()}
+function save(){s.last=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){}}
+function need(l){return Math.floor(58*l**1.37)}
+function gear(){let o={atk:0,hp:0,arm:0,spd:0,crit:0,loot:0,gold:0,jim:0,jhp:0,jarm:0,jcrit:0};Object.values(s.eq).forEach(id=>{let i=s.inv.find(v=>v.uid===id);if(i)for(let k in o)o[k]+=i[k]||0});return o}
+function datk(){let z=gear(),m=s.dBuild==="smash"?1.5:s.dBuild==="crit"?1.12:1;return(12+s.lv*1.8+s.up.power*3+z.atk)*m}
+function jatk(){let z=gear(),m=s.jBuild==="missile"?1.45:s.jBuild==="tank"?.9:1.12;return(8+s.lv*1.4+s.up.jimmy*2.8+z.jim)*m}
+function dDelay(){return Math.max(.24,.82-gear().spd-(s.dBuild==="blade"?.14:0))}function jDelay(){return Math.max(.2,.7-(s.jBuild==="missile"?.21:0))}
+function critD(){return .08+gear().crit+(s.dBuild==="crit"?.16:0)}function critJ(){return .08+gear().jcrit+(s.jBuild==="missile"?.07:0)}
+function hmax(){return 115+s.lv*10+gear().hp+(s.dBuild==="smash"?40:0)}function jmax(){return 90+s.lv*7+gear().jhp+(s.jBuild==="tank"?60:0)}
+function scale(){return Math.pow(1.15,s.zone-1)*Math.pow(1.035,s.wave-1)*Math.pow(1.08,s.rebirths)}
+function bossScale(){return Math.pow(1.24,s.zone-1)*Math.pow(1.10,s.rebirths)}
+function log(t,col=""){let d=document.createElement("div");d.textContent=t;if(col)d.style.color=col;$("#log").prepend(d);while($("#log").children.length>70)$("#log").lastChild.remove()}
+function gainxp(n){s.xp+=n;while(s.xp>=need(s.lv)){s.xp-=need(s.lv);s.lv++;recalc(true);log("LEVEL "+s.lv+" — better gear, worse judgment.","#ffd35a")}}
+function recalc(full=false){s.hero.max=hmax();s.jimmy.max=jmax();if(full){s.hero.hp=s.hero.max;s.jimmy.hp=s.jimmy.max}else{s.hero.hp=Math.min(s.hero.hp,s.hero.max);s.jimmy.hp=Math.min(s.jimmy.hp,s.jimmy.max)}}
+function spawnEnemy(boss=false){
+ if(boss){let hp=Math.floor(700*bossScale()),size=Math.min(110,44+s.zone*4+s.rebirths*2);let a=Math.random()*Math.PI*2,r=250;s.enemies.push({id:"kayvan",name:"BIG BAD KAYVAN",x:s.hero.x+Math.cos(a)*r,y:s.hero.y+Math.sin(a)*r,hp,max:hp,atk:18*bossScale(),spd:38,t:0,boss:1,size,col:"#ff5577",phase:1});log("BIG BAD KAYVAN has entered the arena. He is upsetting local geometry.","#ff768a");shake=.5;return}
+ let d=dogs[Math.floor(Math.random()*dogs.length)],z=scale(),a=Math.random()*Math.PI*2,r=180+Math.random()*170,hp=Math.floor(d.hp*z);
+ s.enemies.push({...d,x:s.hero.x+Math.cos(a)*r,y:s.hero.y+Math.sin(a)*r,hp,max:hp,atk:d.atk*z,t:Math.random()});
+}
+function choose(a){let q=s.enemies.filter(e=>e.hp>0);if(!q.length)return null;if(s.target==="weak")q.sort((u,v)=>u.hp-v.hp);else if(s.target==="elite")q.sort((u,v)=>(v.elite||v.boss)-(u.elite||u.boss)||dist(u,a)-dist(v,a));else q.sort((u,v)=>dist(u,a)-dist(v,a));return q[0]}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function parts(X,Y,n,col){for(let i=0;i<n;i++)s.particles.push({x:X,y:Y,vx:(Math.random()-.5)*130,vy:(Math.random()-.5)*130,l:.25+Math.random()*.7,c:col,sz:1+Math.floor(Math.random()*3)})}
+function float(X,Y,t,col){floats.push({x:X,y:Y,t,c:col,l:.7})}
+function hit(e,dmg,who){let cr=Math.random()<(who==="d"?critD():critJ());if(cr)dmg*=2.05;e.hp-=dmg;parts(e.x,e.y,cr?12:6,cr?"#ffd35a":"#ff4267");float(e.x,e.y,"-"+Math.round(dmg)+(cr?"!":""),cr?"#fff36a":"#ffc0cc");if(e.hp<=0)kill(e)}
+function rollRarity(){let luck=s.up.loot*.004+gear().loot,r=Math.random();if(r<.002+luck*.04)return"absurd";if(r<.016+luck*.13)return"mythic";if(r<.06+luck*.3)return"epic";if(r<.17+luck*.5)return"rare";if(r<.43)return"magic";return"normal"}
+function makeItem(force=null){let r=force||rollRarity(),b={...bases[Math.floor(Math.random()*bases.length)]},mult={normal:1,magic:1.18,rare:1.45,epic:1.8,mythic:2.35,absurd:3.3}[r]*Math.pow(1.06,s.zone-1)*Math.pow(1.018,s.lv-1),name=(r==="normal"?"":prefixes[Math.floor(Math.random()*prefixes.length)]+" ")+b.name+(r==="normal"?"":" "+suffixes[Math.floor(Math.random()*suffixes.length)]);
+ let i={...b,uid:Date.now()+"_"+Math.random().toString(36).slice(2),rar:r,name,level:s.lv,zone:s.zone};
+ ["atk","hp","arm","jim","jhp","jarm"].forEach(k=>{if(i[k])i[k]=Math.max(1,Math.round(i[k]*mult))});
+ ["spd","crit","loot","gold","jcrit"].forEach(k=>{if(i[k])i[k]=+(i[k]*(1+(mult-1)*.45)).toFixed(3)});
+ let count={normal:0,magic:1,rare:2,epic:3,mythic:4,absurd:5}[r];
+ for(let z=0;z<count;z++){let pool=i.type==="dog"?["jim","jhp","jarm","jcrit","loot"]:["atk","hp","arm","spd","crit","loot","gold"],k=pool[Math.floor(Math.random()*pool.length)];if(["spd","crit","loot","gold","jcrit"].includes(k))i[k]=(i[k]||0)+(.01+.008*s.zone)*(1+z*.15);else i[k]=(i[k]||0)+Math.round((2+s.zone*.8)*(1+z*.2))}
+ return i;
+}
+function drop(force=null){let i=makeItem(force);s.inv.unshift(i);if(s.inv.length>140)s.inv.length=140;if(!s.discovered.includes(i.name))s.discovered.push(i.name);log("LOOT: "+i.name+" ["+rlabel[i.rar]+"]",i.rar==="absurd"?"#8cff65":i.rar==="mythic"?"#c59cff":"#e3d4eb");if(i.rar==="absurd")showAbsurd(i);render()}
+function kill(e){
+ s.kills++;let gold=Math.floor((e.gold||50)*scale()*(1+s.up.gold*.12+gear().gold));s.gold+=gold;if(Math.random()<.14)s.bones++;gainxp(Math.floor((e.xp||90)*scale()));parts(e.x,e.y,e.boss?44:16,"#ff315b");parts(e.x,e.y,e.boss?24:7,"#4ef2d5");
+ if(Math.random()<.21+(s.target==="loot"?.10:0)+s.up.loot*.025+gear().loot)drop();
+ if(e.boss){s.bossKills++;s.gold+=150*s.zone;s.bones+=3+Math.floor(s.zone/3);if(Math.random()<.8)drop(s.zone%8===0?"mythic":null);s.zone++;s.wave=1;s.waveKills=0;s.enemies=[];recalc(true);log("KAYVAN defeated. There is, regrettably, a larger Kayvan ahead.","#8cff65");shake=.8;save()}
+ else{s.waveKills++;if(s.waveKills>=6){s.waveKills=0;s.wave++;if(s.wave>10){s.wave=10;s.enemies=[];spawnEnemy(true)}}}
+}
+function actorAttack(a,e,dt,who){let d=dist(a,e),range=who==="d"?38:26;if(d>range){let vx=(e.x-a.x)/d,vy=(e.y-a.y)/d;a.x+=vx*(who==="d"?62:82)*dt;a.y+=vy*(who==="d"?62:82)*dt}else if(a.t<=0){hit(e,who==="d"?datk():jatk(),who);a.t=who==="d"?dDelay():jDelay()}}
+function enemyAI(e,dt){let a=(s.jBuild==="tank"&&Math.random()<.75)?s.jimmy:s.hero,d=dist(e,a),range=e.boss?48:24;if(d>range){e.x+=(a.x-e.x)/d*e.spd*dt;e.y+=(a.y-e.y)/d*e.spd*dt}else if(e.t<=0){let arm=a===s.jimmy?gear().jarm:gear().arm,dmg=Math.max(1,e.atk-arm*.33-(a===s.jimmy&&s.jBuild==="tank"?4:0));a.hp-=dmg;e.t=e.boss?.65:1.0;float(a.x,a.y,"-"+Math.round(dmg),"#ff6d7d");parts(a.x,a.y,4,"#a9163e")}e.t-=dt;if(e.boss&&e.hp/e.max<.5&&e.phase===1){e.phase=2;e.atk*=1.28;e.spd+=18;log("KAYVAN has become physically unreasonable.","#ff7d91");shake=.4}}
+function movePlayer(dt){let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);if(dx||dy){let d=Math.hypot(dx,dy);s.hero.x+=dx/d*105*dt;s.hero.y+=dy/d*105*dt}}
+function clampWorld(a){a.x=Math.max(80,Math.min(MAP-80,a.x));a.y=Math.max(80,Math.min(MAP-80,a.y))}
+function update(dt){
+ if(!s.running||s.paused||modal)return;movePlayer(dt);clampWorld(s.hero);
+ s.spawn-=dt;let boss=s.enemies.some(e=>e.boss&&e.hp>0);if(!boss&&s.wave<10&&s.spawn<=0&&s.enemies.length<8){spawnEnemy();s.spawn=.35+Math.random()*.55}
+ let a=choose(s.hero),j=choose(s.jimmy);if(a)actorAttack(s.hero,a,dt,"d");
+ if(j)actorAttack(s.jimmy,j,dt,"j");else{let d=dist(s.jimmy,s.hero);if(d>38){s.jimmy.x+=(s.hero.x-s.jimmy.x)/d*90*dt;s.jimmy.y+=(s.hero.y-s.jimmy.y)/d*90*dt}}
+ s.hero.t-=dt;s.jimmy.t-=dt;s.enemies.forEach(e=>enemyAI(e,dt));s.enemies=s.enemies.filter(e=>e.hp>0);
+ s.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.94;p.vy*=.94;p.l-=dt});s.particles=s.particles.filter(p=>p.l>0);floats.forEach(f=>{f.y-=20*dt;f.l-=dt});floats=floats.filter(f=>f.l>0);if(shake>0)shake-=dt;
+ if(s.hero.hp<=0||s.jimmy.hp<=0){s.running=0;s.enemies=[];recalc(true);s.wave=Math.max(1,s.wave-1);log("HUNT FAILED. Jimmy blames pathfinding.","#ff7588");render();save()}
+ recalc();
+}
+function sx(wx,camx){return wx-camx+W/2}function sy(wy,camy){return wy-camy+H/2}
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawGround(camx,camy){
+ rect(0,0,W,H,"#1e1730");
+ let tile=32,startX=Math.floor((camx-W/2)/tile)*tile,startY=Math.floor((camy-H/2)/tile)*tile;
+ for(let wy=startY;wy<camy+H/2+tile;wy+=tile)for(let wx=startX;wx<camx+W/2+tile;wx+=tile){
+  let X=sx(wx,camx),Y=sy(wy,camy),h=((wx/tile)+(wy/tile))%2;
+  rect(X,Y,tile,tile,h?"#245f59":"#2b6b60");
+  if(((wx*13+wy*7)%97)<10){rect(X+6,Y+9,4,4,"#ff6aa3");rect(X+12,Y+16,3,3,"#ffd35a")}
+ }
+ // path stones
+ ctx.globalAlpha=.75;for(let i=0;i<40;i++){let wx=(i*173)%MAP,wy=(i*251)%MAP,X=sx(wx,camx),Y=sy(wy,camy);if(X>-30&&X<W+30&&Y>-30&&Y<H+30){rect(X-12,Y-7,24,14,i%2?"#9c6f5a":"#b28061")}}ctx.globalAlpha=1;
+ // bright crystals
+ for(let i=0;i<24;i++){let wx=(i*271+120)%MAP,wy=(i*191+80)%MAP,X=sx(wx,camx),Y=sy(wy,camy);if(X>-20&&X<W+20&&Y>-20&&Y<H+20){rect(X,Y,8,18,"#4ce8d6");rect(X+3,Y-7,3,9,"#b9fff4");rect(X-5,Y+11,5,7,"#8b4fd4")}}
+}
+function drawDavi(X,Y){rect(X-10,Y+10,20,5,"#0007");rect(X-7,Y+3,5,10,"#3c2247");rect(X+2,Y+3,5,10,"#3c2247");rect(X-9,Y-10,18,15,"#ff4f9a");rect(X-6,Y-21,12,12,"#e7ad88");rect(X-7,Y-23,14,6,"#27172d");rect(X-10,Y-19,4,9,"#27172d");rect(X+7,Y-3,16,3,"#52efe0");rect(X+20,Y-7,4,12,"#ffd35a");rect(X-3,Y-16,2,2,"#201322");rect(X+3,Y-16,2,2,"#201322")}
+function drawJimmy(X,Y){rect(X-11,Y+10,22,5,"#0007");rect(X-10,Y-5,19,15,"#8a6048");rect(X+6,Y-11,11,11,"#c99b73");rect(X+14,Y-8,6,3,"#25161a");rect(X+9,Y-15,3,6,"#7b513d");rect(X-8,Y+8,4,8,"#c99b73");rect(X+5,Y+8,4,8,"#c99b73");rect(X-15,Y-7,7,3,"#8a6048");rect(X+13,Y-10,2,2,"#efff61");rect(X-9,Y-1,17,3,"#42e5e8")}
+function drawDog(e,X,Y){
+ if(e.boss){let z=e.size;rect(X-z*.65,Y+z*.42,z*1.3,10,"#0008");rect(X-z*.45,Y-z*.35,z*.9,z*.8,"#ff5577");rect(X+z*.26,Y-z*.58,z*.46,z*.42,"#ff9a5a");rect(X+z*.58,Y-z*.42,z*.24,z*.12,"#301522");rect(X-z*.42,Y-z*.68,z*.2,z*.32,"#7b294e");rect(X+z*.38,Y-z*.72,z*.2,z*.35,"#7b294e");rect(X+z*.52,Y-z*.49,4,4,"#f9ff78");rect(X-z*.32,Y+z*.29,9,z*.35,"#ff9a5a");rect(X+z*.12,Y+z*.29,9,z*.35,"#ff9a5a")}
+ else{rect(X-10,Y+9,20,5,"#0007");rect(X-9,Y-5,18,14,e.col);rect(X+6,Y-11,11,11,e.col);rect(X+14,Y-8,6,3,"#241619");rect(X-8,Y+8,4,8,e.col);rect(X+5,Y+8,4,8,e.col);rect(X-15,Y-7,7,3,e.col);rect(X+13,Y-10,2,2,"#fff36b")}
+ rect(X-13,Y-27,26,4,"#160913");rect(X-12,Y-26,24*Math.max(0,e.hp/e.max),2,e.boss?"#ff4c6d":"#8cff65")
+}
+function draw(){
+ let camx=s.hero.x,camy=s.hero.y,ox=shake>0?(Math.random()-.5)*5:0,oy=shake>0?(Math.random()-.5)*5:0;ctx.save();ctx.translate(ox,oy);drawGround(camx,camy);
+ let hx=sx(s.hero.x,camx),hy=sy(s.hero.y,camy),jx=sx(s.jimmy.x,camx),jy=sy(s.jimmy.y,camy);drawDavi(hx,hy);drawJimmy(jx,jy);
+ s.enemies.forEach(e=>{let X=sx(e.x,camx),Y=sy(e.y,camy);if(X>-120&&X<W+120&&Y>-120&&Y<H+120)drawDog(e,X,Y)});
+ s.particles.forEach(p=>{let X=sx(p.x,camx),Y=sy(p.y,camy);ctx.globalAlpha=Math.max(0,p.l*1.7);rect(X,Y,p.sz,p.sz,p.c)});ctx.globalAlpha=1;
+ floats.forEach(f=>{let X=sx(f.x,camx),Y=sy(f.y,camy);ctx.globalAlpha=Math.min(1,f.l*2);ctx.fillStyle=f.c;ctx.font="bold 9px monospace";ctx.fillText(f.t,X,Y)});ctx.globalAlpha=1;ctx.restore();
+ $("#lv").textContent="Lv "+s.lv;$("#zone").textContent=s.zone;$("#gold").textContent=Math.floor(s.gold);$("#bones").textContent=s.bones;$("#legacy").textContent=s.legacy;$("#dps").textContent=Math.round(datk()/dDelay()+jatk()/jDelay());
+ $("#zoneName").textContent=zones[(s.zone-1)%zones.length];$("#zoneSub").textContent="Wave "+s.wave+" / 10 · Enemy power x"+scale().toFixed(1);
+ let b=s.enemies.find(e=>e.boss&&e.hp>0);$("#boss").style.display=b?"block":"none";if(b){$("#bossName").textContent="BIG BAD KAYVAN · SIZE "+Math.round(b.size);$("#bossFill").style.width=(100*b.hp/b.max)+"%"}
+}
+function stats(i){return[["atk","ATK"],["hp","HP"],["arm","ARM"],["spd","SPD"],["crit","CRIT"],["loot","LOOT"],["gold","GOLD"],["jim","JIMMY ATK"],["jhp","JIMMY HP"],["jarm","JIMMY ARM"],["jcrit","JIMMY CRIT"]].filter(([k])=>i[k]).map(([k,n])=>n+" "+(["spd","crit","loot","gold","jcrit"].includes(k)?Math.round(i[k]*100)+"%":i[k])).join(" · ")}
+function score(i){return(i.atk||0)*3+(i.hp||0)*.4+(i.arm||0)*4+(i.spd||0)*55+(i.crit||0)*65+(i.loot||0)*45+(i.gold||0)*30+(i.jim||0)*2.8+(i.jhp||0)*.35+(i.jarm||0)*4+(i.jcrit||0)*60}
+function partyHTML(){return`<div class="card"><h3>DAVI</h3><div class="small">Attack ${datk().toFixed(1)} · ${(1/dDelay()).toFixed(2)}/s · Crit ${Math.round(critD()*100)}%</div><div class="bar"><i style="width:${100*s.hero.hp/s.hero.max}%"></i></div><div class="small">${Math.ceil(s.hero.hp)} / ${s.hero.max} HP</div><div class="bar xp"><i style="width:${100*s.xp/need(s.lv)}%"></i></div><div class="small">${s.xp} / ${need(s.lv)} XP</div></div>
+<div class="card"><h3>JIMMY</h3><div class="small">Bite ${jatk().toFixed(1)} · ${(1/jDelay()).toFixed(2)}/s · Crit ${Math.round(critJ()*100)}%</div><div class="bar"><i style="width:${100*s.jimmy.hp/s.jimmy.max}%"></i></div><div class="small">${Math.ceil(s.jimmy.hp)} / ${s.jimmy.max} HP</div></div>
+<div class="card"><h3>ACTIVE BAD IDEAS</h3><div class="skills"><button class="skill" data-skill="spin"><b>DAVI SPIN</b><span>Hits every nearby dog because subtlety died first.</span></button><button class="skill" data-skill="zoom"><b>JIMMY ZOOMIES</b><span>Five rapid bites on the nearest disaster.</span></button><button class="skill" data-skill="heal"><b>MEAT BREAK</b><span>Spend 25 Goldshit to heal both.</span></button><button class="skill" data-skill="sniff"><b>SNIFF LOOT</b><span>Spend 2 Bones. Jimmy investigates capitalism.</span></button></div></div>`}
+function lootHTML(){let slots=["weapon","armor","dog","charm"].map(k=>{let i=s.inv.find(v=>v.uid===s.eq[k]);return`<div class="slot"><b>${k==="dog"?"JIMMY GEAR":k.toUpperCase()}</b>${i?`<div class="item ${i.rar}"><div class="name">${i.name}</div><div class="small">${stats(i)}</div></div>`:'<div class="small"><br>Empty. Shameful.</div>'}</div>`}).join("");let list=s.inv.slice(0,60).map(i=>{let cur=s.inv.find(v=>v.uid===s.eq[i.type]),d=score(i)-(cur?score(cur):0),eq=Object.values(s.eq).includes(i.uid);return`<div class="item ${i.rar}"><div class="row"><div class="name">${i.name}</div><div class="${d>=0?"up":"down"}">${d>=0?"+":""}${d.toFixed(0)}</div></div><div class="small">${rlabel[i.rar]} · ${i.type.toUpperCase()} · Zone ${i.zone}<br>${stats(i)}</div><button class="btn good" data-equip="${i.uid}" ${eq?"disabled":""}>${eq?"EQUIPPED":"EQUIP"}</button> <button class="btn" data-sell="${i.uid}" ${eq?"disabled":""}>SELL THIS CRAP</button></div>`}).join("");return`<div class="gear">${slots}</div><div class="card"><h3>INVENTORY ${s.inv.length}/140</h3><div class="small">Green number estimates the upgrade over the currently equipped item.</div></div>${list||'<div class="card small">Kill dogs. Acquire nonsense.</div>'}`}
+function choice(w,id,n,d){let on=(w==="d"?s.dBuild:s.jBuild)===id;return`<div class="item ${on?"epic":"normal"}"><div class="name">${n}</div><div class="small">${d}</div><button class="btn ${on?"good":""}" data-build="${w}:${id}" ${on?"disabled":""}>${on?"ACTIVE":"CHOOSE"}</button></div>`}
+function buildHTML(){return`<div class="card"><h3>DAVI BUILDS</h3>${choice("d","blade","BLENDER WITH LEGS","Fast attacks. Attack-speed loot gets disgusting.")}${choice("d","smash","ABSURD BONK","+50% damage and +40 HP. Big weapons. Big mistakes.")}${choice("d","crit","CRITICAL PERSONALITY","+16% crit. Less stable. Larger yellow numbers.")}</div><div class="card"><h3>JIMMY BUILDS</h3>${choice("j","missile","MEAT MISSILE","+45% bite damage, faster attacks and more crit.")}${choice("j","tank","THE GOOD BRICK","+60 HP, pulls aggro, lower damage.")}${choice("j","sniffer","LOOT GOBLIN WITH FUR","SNIFF LOOT becomes significantly better.")}</div>`}
+function forgeHTML(){let cost=30+s.zone*5;return`<div class="card"><h3>THE VERY BAD FORGE</h3><div class="small">Manufactures one item scaled to your current zone. No item cap. The numbers keep climbing until your browser files a complaint.</div><p><b>Cost ${cost} Goldshit</b></p><button class="btn good" id="forgeBtn" ${s.gold<cost?"disabled":""}>FORGE RANDOM SHIT</button></div><div class="card"><h3>RARITY</h3><div class="small">NORMAL → MAGIC → RARE → EPIC → MYTHIC → ABSOLUTE BULLSHIT</div></div>`}
+function upgrade(id,n,d,base){let lv=s.up[id],cost=base+lv*2;return`<div class="card"><h3>${n} · ${lv}</h3><div class="small">${d}</div><div class="row"><span>${cost} Legacy</span><button class="btn good" data-up="${id}" ${s.legacy<cost?"disabled":""}>UPGRADE</button></div></div>`}
+function legacyHTML(){let gain=Math.max(0,Math.floor((s.zone-1)/3)+Math.floor((s.lv-1)/8)+s.bossKills);return`<div class="card"><h3>PATH RESET</h3><div class="small">Reset level, zone, inventory and temporary currencies. Keep discoveries and permanent Legacy upgrades. Kayvan scaling grows with every reset.</div><p><b>Gain ${gain} Legacy</b></p><button class="btn bad" id="rebirth" ${gain<1?"disabled":""}>MAKE KAYVAN EVERYONE'S PROBLEM AGAIN</button></div>${upgrade("power","DAVI START POWER","+3 Davi damage per rank",2)}${upgrade("jimmy","JIMMY START POWER","+2.8 bite damage per rank",2)}${upgrade("loot","LOOT NONSENSE","Better rarity odds forever",3)}${upgrade("gold","GOLDSHIT ECONOMY","+12% Goldshit income per rank",3)}<div class="card"><h3>ENDLESS RECORD</h3><div class="small">Current zone ${s.zone}<br>Bosses killed ${s.bossKills}<br>Items seen ${s.discovered.length}<br>Rebirths ${s.rebirths}</div></div><div class="card"><button class="btn" id="saveBtn">SAVE NOW</button> <button class="btn bad" id="resetBtn">RESET SAVE</button></div>`}
+function render(){$("#panel").innerHTML=tab==="party"?partyHTML():tab==="loot"?lootHTML():tab==="build"?buildHTML():tab==="forge"?forgeHTML():legacyHTML();
+$$("[data-equip]").forEach(b=>b.onclick=()=>{let i=s.inv.find(v=>v.uid===b.dataset.equip);s.eq[i.type]=i.uid;recalc();render();save();log(i.name+" equipped.","#8cff91")});
+$$("[data-sell]").forEach(b=>b.onclick=()=>{let i=s.inv.find(v=>v.uid===b.dataset.sell),v={normal:3,magic:6,rare:12,epic:25,mythic:60,absurd:180}[i.rar]*Math.max(1,i.zone);s.gold+=v;s.inv=s.inv.filter(v=>v.uid!==i.uid);render();save()});
+$$("[data-build]").forEach(b=>b.onclick=()=>{let[a,v]=b.dataset.build.split(":");a==="d"?s.dBuild=v:s.jBuild=v;recalc();render();save()});
+$$("[data-skill]").forEach(b=>b.onclick=()=>skill(b.dataset.skill));
+$$("[data-up]").forEach(b=>b.onclick=()=>{let id=b.dataset.up,base={power:2,jimmy:2,loot:3,gold:3}[id],cost=base+s.up[id]*2;if(s.legacy>=cost){s.legacy-=cost;s.up[id]++;render();save()}});
+if($("#forgeBtn"))$("#forgeBtn").onclick=()=>{let cost=30+s.zone*5;if(s.gold>=cost){s.gold-=cost;drop();render();save()}};
+if($("#rebirth"))$("#rebirth").onclick=rebirth;if($("#saveBtn"))$("#saveBtn").onclick=()=>{save();log("Saved.","#8cff91")};if($("#resetBtn"))$("#resetBtn").onclick=()=>confirmBox("DELETE EVERYTHING?","This is the only responsible action in the entire game.",()=>{localStorage.removeItem(SAVE);location.reload()})}
+function skill(k){if(k==="spin"){let n=0;s.enemies.forEach(e=>{if(dist(e,s.hero)<120){hit(e,datk()*1.55,"d");n++}});log("DAVI SPIN hit "+n+" targets.")}if(k==="zoom"){for(let q=0;q<5;q++){let e=choose(s.jimmy);if(e)hit(e,jatk()*.72,"j")}log("JIMMY ZOOMIES. Physics has resigned.")}if(k==="heal"){if(s.gold<25)return log("Need 25 Goldshit. Jimmy suggests crime.");s.gold-=25;s.hero.hp=Math.min(s.hero.max,s.hero.hp+s.hero.max*.55);s.jimmy.hp=Math.min(s.jimmy.max,s.jimmy.hp+s.jimmy.max*.55)}if(k==="sniff"){if(s.bones<2)return log("Jimmy wants 2 Bones as consulting fees.");s.bones-=2;let chance=s.jBuild==="sniffer"?.84:.48;if(Math.random()<chance){drop();if(s.jBuild==="sniffer"&&Math.random()<.35)s.bones+=2}else{s.gold+=12*s.zone;log("Jimmy found loose Goldshit beneath something moist.")}}render();save()}
+function rebirth(){let gain=Math.max(0,Math.floor((s.zone-1)/3)+Math.floor((s.lv-1)/8)+s.bossKills);if(gain<1)return;confirmBox("RESET THE PATH?","Temporary progress goes away. Kayvan gets worse. Obviously.",()=>{let keep={legacy:s.legacy+gain,rebirths:s.rebirths+1,up:s.up,discovered:s.discovered};s=fresh();Object.assign(s,keep);recalc(true);closeModal();render();save();log("Path reset. Kayvan has started bulking.","#ff8cff")})}
+function confirmBox(t,m,yes){modal=true;$("#box").innerHTML=`<h2>${t}</h2><p>${m}</p><button class="btn bad" id="yes">CONFIRM</button> <button class="btn" id="no">CANCEL</button>`;$("#modal").classList.add("show");$("#yes").onclick=yes;$("#no").onclick=closeModal}
+function closeModal(){modal=false;$("#modal").classList.remove("show")}
+function showAbsurd(i){modal=true;$("#box").innerHTML=`<div class="huge">ABSOLUTE BULLSHIT</div><h2>${i.name}</h2><div class="item absurd"><div class="small">${stats(i)}</div><p>This item should not exist. Jimmy is delighted.</p></div><button class="btn good" id="ok">KEEP IT</button>`;$("#modal").classList.add("show");$("#ok").onclick=()=>{closeModal();render()}}
+function offline(){let sec=Math.min(12*3600,Math.max(0,(Date.now()-s.last)/1000));if(sec<60)return;let dps=datk()/dDelay()+jatk()/jDelay(),kills=Math.floor(sec/Math.max(4,16-dps*.03)),gold=Math.floor(kills*(2.2+s.zone*.5)*(1+s.up.gold*.12)),exp=Math.floor(kills*(4+s.zone*.6)),bones=Math.floor(kills*.04);s.kills+=kills;s.gold+=gold;s.bones+=bones;gainxp(exp);modal=true;$("#box").innerHTML=`<h2>YOU LEFT THEM UNSUPERVISED</h2><p>Davi and Jimmy kept going.</p><div class="gear"><div class="slot"><b>${Math.floor(sec/3600)}h ${Math.floor(sec%3600/60)}m</b><div class="small">time away</div></div><div class="slot"><b>${kills}</b><div class="small">dogs defeated</div></div><div class="slot"><b>${gold}</b><div class="small">Goldshit</div></div><div class="slot"><b>${bones}</b><div class="small">Bones</div></div></div><p class="small">Bosses are never killed offline. BIG BAD KAYVAN requires witnesses.</p><button class="btn good" id="ok">RETURN</button>`;$("#modal").classList.add("show");$("#ok").onclick=()=>{closeModal();render();save()}}
+$$(".tab").forEach(b=>b.onclick=()=>{$$(".tab").forEach(q=>q.classList.remove("on"));b.classList.add("on");tab=b.dataset.tab;render()});$$(".mode").forEach(b=>b.onclick=()=>{$$(".mode").forEach(q=>q.classList.remove("on"));b.classList.add("on");s.target=b.dataset.mode;save()});
+$("#start").onclick=()=>{s.running=1;s.paused=0;$("#pause").textContent="PAUSE";log("Hunt started. Jimmy has selected violence.","#8cff91")};$("#pause").onclick=()=>{s.paused=!s.paused;$("#pause").textContent=s.paused?"RESUME":"PAUSE"};$("#fs").onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){}};
+addEventListener("keydown",e=>{keys[e.key]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault()});addEventListener("keyup",e=>keys[e.key]=false);
+setInterval(save,10000);addEventListener("beforeunload",save);if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+recalc(true);render();offline();function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

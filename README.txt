@@ -1,0 +1,1 @@
+Upload all files directly to the root of a GitHub repository, then Settings -> Pages -> main -> /(root). Open the resulting HTTPS URL on the phone and install the PWA.
